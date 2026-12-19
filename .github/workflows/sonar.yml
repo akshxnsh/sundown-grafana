@@ -17,7 +17,7 @@ jobs:
         uses: SonarSource/sonarqube-scan-action@v7
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_SCANNER_OPTS: -Xmx10g
+          SONAR_SCANNER_JAVA_OPTS: -Xmx12g
         with:
           args: >
             -Dsonar.organization=akshxnsh
