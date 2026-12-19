@@ -16,8 +16,6 @@ import (
 	"github.com/grafana/grafana/pkg/services/apiserver/endpoints/request"
 )
 
-const renderKeyPrefix = "render-%s"
-
 var (
 	errRenderKeyNotJWT         = errors.New("render key is not a JWT")
 	errInvalidRenderKey        = errors.New("render key is invalid")
