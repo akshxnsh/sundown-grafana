@@ -17,9 +17,10 @@ jobs:
         uses: SonarSource/sonarqube-scan-action@v7
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_SCANNER_JAVA_OPTS: -Xmx12g
+          SONAR_SCANNER_JAVA_OPTS: -Xmx8g
         with:
           args: >
             -Dsonar.organization=akshxnsh
             -Dsonar.projectKey=akshxnsh_sundown-grafana
-            -Dsonar.exclusions=**/node_modules/**,**/vendor/**,docs/**,public/build/**,**/testdata/**,**/*.svg
+            -Dsonar.javascript.node.maxspace=5120
+            -Dsonar.exclusions=**/node_modules/**,**/vendor/**,docs/**,public/build/**,**/testdata/**,**/*.svg,e2e/**,e2e-playwright/**,**/*.test.ts,**/*.test.tsx
