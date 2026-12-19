@@ -15,7 +15,6 @@ declare module "@openfeature/core" {
     | "panelTitleSearch"
     | "publicDashboardsEmailSharing"
     | "canvasPanelNesting"
-    | "cloudWatchCrossAccountQuerying"
     | "alertingBacktesting"
     | "lokiShardSplitting"
     | "live.useAPIServerWebsocket"

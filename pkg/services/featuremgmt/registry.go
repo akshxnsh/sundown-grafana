@@ -100,14 +100,6 @@ var (
 			Expression:  "false",
 		},
 		{
-			Name:        "lokiQuerySplitting",
-			Description: "Split large interval queries into subqueries with smaller time intervals",
-			Stage:       FeatureStageGeneralAvailability,
-			Generate:    Generate{LegacyFrontend: true},
-			Owner:       grafanaObservabilityLogsSquad,
-			Expression:  "true", // turned on by default
-		},
-		{
 			Name:            "live.runAPIServer",
 			Description:     "Registers a live apiserver",
 			Stage:           FeatureStageExperimental,

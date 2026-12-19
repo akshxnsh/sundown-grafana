@@ -98,8 +98,6 @@ export const FlagKeys = {
   CanvasPanelNesting: "canvasPanelNesting",
   /** Allow pan and zoom in canvas panel */
   CanvasPanelPanZoom: "canvasPanelPanZoom",
-  /** Enables cross-account querying in CloudWatch datasources */
-  CloudWatchCrossAccountQuerying: "cloudWatchCrossAccountQuerying",
   /** Enables the new sidebar filter panel in the Add new connection page */
   ConnectionsFilterSidebar: "connectionsFilterSidebar",
   /** Enables browser crash detection reporting to Faro. */
@@ -912,17 +910,6 @@ export const useFlagCanvasPanelNesting = (options?: ReactFlagEvaluationOptions):
  */
 export const useFlagCanvasPanelPanZoom = (options?: ReactFlagEvaluationOptions): boolean => {
   return useFlag("canvasPanelPanZoom", false, options).value;
-};
-
-/**
- * Enables cross-account querying in CloudWatch datasources
- *
- * **Details:**
- * - flag key: `cloudWatchCrossAccountQuerying`
- * - default value: `true`
- */
-export const useFlagCloudWatchCrossAccountQuerying = (options?: ReactFlagEvaluationOptions): boolean => {
-  return useFlag("cloudWatchCrossAccountQuerying", true, options).value;
 };
 
 /**
