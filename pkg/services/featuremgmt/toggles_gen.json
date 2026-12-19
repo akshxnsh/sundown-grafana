@@ -5546,7 +5546,8 @@
       "metadata": {
         "name": "lokiQuerySplitting",
         "resourceVersion": "1789554268270",
-        "creationTimestamp": "2023-02-09T17:27:02Z"
+        "creationTimestamp": "2023-02-09T17:27:02Z",
+        "deletionTimestamp": "2026-12-19T03:52:10Z"
       },
       "spec": {
         "description": "Split large interval queries into subqueries with smaller time intervals",

@@ -54,11 +54,6 @@ export interface FeatureToggles {
   */
   lokiShardSplitting?: boolean;
   /**
-  * Split large interval queries into subqueries with smaller time intervals
-  * @default true
-  */
-  lokiQuerySplitting?: boolean;
-  /**
   * Enable streaming JSON parser for InfluxDB datasource InfluxQL query language
   * @default false
   */
