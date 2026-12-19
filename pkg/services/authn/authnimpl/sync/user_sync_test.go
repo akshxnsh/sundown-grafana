@@ -41,10 +41,9 @@ import (
 )
 
 var (
-	provider            = oftesting.NewTestProvider()
-	defaultFeatureFlags = map[string]memprovider.InMemoryFlag{
-		featuremgmt.FlagRememberUserOrgForSso: setting.NewInMemoryFlag(featuremgmt.FlagRememberUserOrgForSso, true),
-	}
+	provider = oftesting.NewTestProvider()
+	// the provider needs UsingFlags called within each test scope, even with no flags set
+	defaultFeatureFlags = map[string]memprovider.InMemoryFlag{}
 )
 
 func TestMain(m *testing.M) {
@@ -223,12 +222,11 @@ func TestUserSync_SyncUserHook(t *testing.T) {
 		id *authn.Identity
 	}
 	tests := []struct {
-		name                         string
-		fields                       fields
-		args                         args
-		wantErr                      bool
-		wantID                       *authn.Identity
-		disableRememberUserOrgForSso bool
+		name    string
+		fields  fields
+		args    args
+		wantErr bool
+		wantID  *authn.Identity
 	}{
 		{
 			name: "no sync",
@@ -942,46 +940,6 @@ func TestUserSync_SyncUserHook(t *testing.T) {
 				},
 			},
 		},
-		{
-			name: "sync - identity org not populated from user when rememberUserOrgForSso is disabled",
-			fields: fields{
-				userService:     userService,
-				authInfoService: authFakeNil,
-				quotaService:    &quotatest.FakeQuotaService{},
-			},
-			args: args{
-				id: &authn.Identity{
-					Login: "test",
-					Name:  "test",
-					Email: "test",
-					ClientParams: authn.ClientParams{
-						SyncUser: true,
-						LookUpParams: login.UserLookupParams{
-							Email: new("test"),
-							Login: nil,
-						},
-					},
-				},
-			},
-			wantErr: false,
-			wantID: &authn.Identity{
-				ID:             "1",
-				UID:            "1",
-				Type:           claims.TypeUser,
-				Login:          "test",
-				Name:           "test",
-				Email:          "test",
-				IsGrafanaAdmin: new(false),
-				ClientParams: authn.ClientParams{
-					SyncUser: true,
-					LookUpParams: login.UserLookupParams{
-						Email: new("test"),
-						Login: nil,
-					},
-				},
-			},
-			disableRememberUserOrgForSso: true,
-		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -990,11 +948,6 @@ func TestUserSync_SyncUserHook(t *testing.T) {
 			cfg.Raw.Section("auth.scim").Key("reject_non_provisioned_users").SetValue("true")
 
 			provider.UsingFlags(t, defaultFeatureFlags)
-			if tt.disableRememberUserOrgForSso {
-				provider.UsingFlags(t, map[string]memprovider.InMemoryFlag{
-					featuremgmt.FlagRememberUserOrgForSso: setting.NewInMemoryFlag(featuremgmt.FlagRememberUserOrgForSso, false),
-				})
-			}
 			s := ProvideUserSync(tt.fields.userService, userProtection, tt.fields.authInfoService, tt.fields.quotaService, tracing.InitializeTracerForTest(), featuremgmt.WithFeatures(), cfg, nil)
 			err := s.SyncUserHook(t.Context(), tt.args.id, nil)
 			if tt.wantErr {
@@ -1009,12 +962,12 @@ func TestUserSync_SyncUserHook(t *testing.T) {
 }
 
 func TestUserSync_SyncUserRetryFetch(t *testing.T) {
+	provider.UsingFlags(t, defaultFeatureFlags)
 	userSrv := usertest.NewMockService(t)
 	userSrv.On("GetByEmail", mock.Anything, mock.Anything).Return(nil, user.ErrUserNotFound).Once()
 	userSrv.On("Create", mock.Anything, mock.Anything).Return(nil, user.ErrUserAlreadyExists).Once()
 	userSrv.On("GetByEmail", mock.Anything, mock.Anything).Return(&user.User{ID: 1}, nil).Once()
 
-	provider.UsingFlags(t, defaultFeatureFlags)
 	s := ProvideUserSync(
 		userSrv,
 		authinfoimpl.ProvideOSSUserProtectionService(),
@@ -1041,6 +994,7 @@ func TestUserSync_SyncUserRetryFetch(t *testing.T) {
 }
 
 func TestUserSync_SyncUserHook_EnforcesQuotaForNewUsers(t *testing.T) {
+	provider.UsingFlags(t, defaultFeatureFlags)
 	createCalled := false
 	userService := &usertest.FakeUserService{
 		ExpectedError: user.ErrUserNotFound,
@@ -1053,7 +1007,6 @@ func TestUserSync_SyncUserHook_EnforcesQuotaForNewUsers(t *testing.T) {
 	cfg.Raw.Section("auth.scim").Key("user_sync_enabled").SetValue("true")
 	cfg.Raw.Section("auth.scim").Key("reject_non_provisioned_users").SetValue("true")
 
-	provider.UsingFlags(t, defaultFeatureFlags)
 	sync := ProvideUserSync(
 		userService,
 		authinfoimpl.ProvideOSSUserProtectionService(),
@@ -2089,6 +2042,7 @@ func TestUserSync_SCIMLoginUsageStatSet(t *testing.T) {
 }
 
 func TestUserSync_SyncUserHook_SCIMUserSAMLLoginUpdatesExistingUserAuth(t *testing.T) {
+	provider.UsingFlags(t, defaultFeatureFlags)
 	userSrv := usertest.NewMockService(t)
 	authInfoSrv := authinfotest.NewMockAuthInfoService(t)
 
@@ -2123,8 +2077,6 @@ func TestUserSync_SyncUserHook_SCIMUserSAMLLoginUpdatesExistingUserAuth(t *testi
 		return cmd.UserId == 333 && cmd.AuthModule == login.SAMLAuthModule && cmd.AuthId == "saml-generated-auth-id"
 	})).Return(nil).Once()
 
-	provider.UsingFlags(t, defaultFeatureFlags)
-
 	s := ProvideUserSync(
 		userSrv,
 		authinfoimpl.ProvideOSSUserProtectionService(),
@@ -2155,6 +2107,7 @@ func TestUserSync_SyncUserHook_SCIMUserSAMLLoginUpdatesExistingUserAuth(t *testi
 }
 
 func TestUserSync_SyncUserHook_NonProvisionedSAMLUserCreatesNewAuthConnection(t *testing.T) {
+	provider.UsingFlags(t, defaultFeatureFlags)
 	userSrv := usertest.NewMockService(t)
 	authInfoSrv := authinfotest.NewMockAuthInfoService(t)
 
@@ -2176,8 +2129,6 @@ func TestUserSync_SyncUserHook_NonProvisionedSAMLUserCreatesNewAuthConnection(t 
 	authInfoSrv.On("SetAuthInfo", mock.Anything, mock.MatchedBy(func(cmd *login.SetAuthInfoCommand) bool {
 		return cmd.UserId == 444 && cmd.AuthModule == login.SAMLAuthModule && cmd.AuthId == "saml-auth-id"
 	})).Return(nil).Once()
-
-	provider.UsingFlags(t, defaultFeatureFlags)
 
 	s := ProvideUserSync(
 		userSrv,
@@ -2210,6 +2161,7 @@ func TestUserSync_SyncUserHook_NonProvisionedSAMLUserCreatesNewAuthConnection(t 
 }
 
 func TestUserSync_SyncUserHook_SCIMAuthModuleMismatch(t *testing.T) {
+	provider.UsingFlags(t, defaultFeatureFlags)
 	userSrv := usertest.NewMockService(t)
 	authInfoSrv := authinfotest.NewMockAuthInfoService(t)
 
@@ -2226,8 +2178,6 @@ func TestUserSync_SyncUserHook_SCIMAuthModuleMismatch(t *testing.T) {
 	authInfoSrv.On("GetAuthInfo", mock.Anything, mock.MatchedBy(func(q *login.GetAuthInfoQuery) bool {
 		return q.AuthModule == "oauth_azuread"
 	})).Return(nil, user.ErrUserNotFound).Once()
-
-	provider.UsingFlags(t, defaultFeatureFlags)
 
 	s := ProvideUserSync(
 		userSrv,
@@ -2260,6 +2210,7 @@ func TestUserSync_SyncUserHook_SCIMAuthModuleMismatch(t *testing.T) {
 }
 
 func TestUserSync_SyncUserHook_SCIMUserAllowsGCOMLogin(t *testing.T) {
+	provider.UsingFlags(t, defaultFeatureFlags)
 	userSrv := usertest.NewMockService(t)
 	authInfoSrv := authinfotest.NewMockAuthInfoService(t)
 
@@ -2279,8 +2230,6 @@ func TestUserSync_SyncUserHook_SCIMUserAllowsGCOMLogin(t *testing.T) {
 		Email:         "test@test.com",
 		IsProvisioned: true,
 	}, nil).Once()
-
-	provider.UsingFlags(t, defaultFeatureFlags)
 
 	s := ProvideUserSync(
 		userSrv,
@@ -2357,7 +2306,6 @@ func TestUserSync_createUser_PassesOrgRoleAsDefaultOrgRole(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			provider.UsingFlags(t, defaultFeatureFlags)
-
 			var captured *user.CreateUserCommand
 			fakeUserSvc := &usertest.FakeUserService{
 				CreateFn: func(_ context.Context, cmd *user.CreateUserCommand) (*user.User, error) {
