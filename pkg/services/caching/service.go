@@ -209,11 +209,7 @@ func (c *CachingServiceClient) WithQueryDataCaching(ctx context.Context, req *ba
 	resp, err := f()
 	// Update the query cache with the result for this metrics request
 	if err == nil && cr.UpdateCacheFn != nil {
-		// If AWS async caching is not enabled, use the old code path
-		//nolint:staticcheck // not yet migrated to OpenFeature
-		if c.features == nil || !c.features.IsEnabled(ctx, featuremgmt.FlagAwsAsyncQueryCaching) {
-			cr.UpdateCacheFn(ctx, resp)
-		} else if reqCtx != nil {
+		if reqCtx != nil {
 			// time how long shouldCacheQuery takes
 			startShouldCacheQuery := time.Now()
 			shouldCache := ShouldCacheQuery(resp)
@@ -224,7 +220,7 @@ func (c *CachingServiceClient) WithQueryDataCaching(ctx context.Context, req *ba
 				"query_type":      getQueryType(reqCtx),
 			}).Observe(time.Since(startShouldCacheQuery).Seconds())
 
-			// If AWS async caching is enabled and resp is for a running async query, don't cache it
+			// If resp is for a running async query, don't cache it
 			if shouldCache {
 				cr.UpdateCacheFn(ctx, resp)
 			}
