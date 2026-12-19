@@ -6587,7 +6587,8 @@
       "metadata": {
         "name": "renderAuthJWT",
         "resourceVersion": "1789554268270",
-        "creationTimestamp": "2023-04-03T16:53:38Z"
+        "creationTimestamp": "2023-04-03T16:53:38Z",
+        "deletionTimestamp": "2026-12-19T12:00:12Z"
       },
       "spec": {
         "description": "Uses JWT-based auth for rendering instead of relying on remote cache",
