@@ -1,0 +1,27 @@
+name: SonarQube
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+jobs:
+  sonarqube:
+    name: SonarQube Cloud
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: SonarQube Scan
+        uses: SonarSource/sonarqube-scan-action@v7
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_SCANNER_JAVA_OPTS: -Xmx8g
+        with:
+          args: >
+            -Dsonar.organization=akshxnsh
+            -Dsonar.projectKey=akshxnsh_sundown-grafana
+            -Dsonar.ws.timeout=900
+            -Dsonar.javascript.node.maxspace=5120
+            -Dsonar.exclusions=**/node_modules/**,**/vendor/**,docs/**,public/build/**,**/testdata/**,**/*.svg,e2e/**,e2e-playwright/**,**/*.test.ts,**/*.test.tsx
