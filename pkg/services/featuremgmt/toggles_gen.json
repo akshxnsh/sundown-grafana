@@ -6573,7 +6573,8 @@
       "metadata": {
         "name": "rememberUserOrgForSso",
         "resourceVersion": "1789554268270",
-        "creationTimestamp": "2026-02-25T19:54:46Z"
+        "creationTimestamp": "2026-02-25T19:54:46Z",
+        "deletionTimestamp": "2026-12-19T00:28:47Z"
       },
       "spec": {
         "description": "Remember the last viewed organization for users using SSO",
