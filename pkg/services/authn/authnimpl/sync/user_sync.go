@@ -831,11 +831,8 @@ func syncUserToIdentity(ctx context.Context, usr *user.User, id *authn.Identity)
 	id.EmailVerified = usr.EmailVerified
 	id.IsGrafanaAdmin = &usr.IsAdmin
 
-	featureClient := openfeature.NewDefaultClient()
-	if featureClient.Boolean(ctx, featuremgmt.FlagRememberUserOrgForSso, true, openfeature.TransactionContext(ctx)) {
-		if id.OrgID == 0 {
-			id.OrgID = usr.OrgID
-		}
+	if id.OrgID == 0 {
+		id.OrgID = usr.OrgID
 	}
 }
 
