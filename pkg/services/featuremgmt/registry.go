@@ -189,14 +189,6 @@ var (
 			Generate:    Generate{LegacyGo: true, LegacyFrontend: true},
 		},
 		{
-			Name:        "renderAuthJWT",
-			Description: "Uses JWT-based auth for rendering instead of relying on remote cache",
-			Stage:       FeatureStageGeneralAvailability,
-			Owner:       grafanaOperatorExperienceSquad,
-			Expression:  "true",
-			Generate:    Generate{LegacyGo: true, LegacyFrontend: false, React: false}, // BE-only toggle
-		},
-		{
 			Name:        "faroDatasourceSelector",
 			Description: "Enable the data source selector within the Frontend Apps section of the Frontend Observability",
 			Stage:       FeatureStagePublicPreview,

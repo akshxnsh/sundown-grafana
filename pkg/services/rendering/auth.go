@@ -1,9 +1,7 @@
 package rendering
 
 import (
-	"bytes"
 	"context"
-	"encoding/gob"
 	"errors"
 	"fmt"
 	"strconv"
@@ -15,9 +13,7 @@ import (
 
 	"github.com/grafana/grafana/pkg/infra/log"
 	"github.com/grafana/grafana/pkg/infra/metrics"
-	"github.com/grafana/grafana/pkg/infra/remotecache"
 	"github.com/grafana/grafana/pkg/services/apiserver/endpoints/request"
-	"github.com/grafana/grafana/pkg/util"
 )
 
 const renderKeyPrefix = "render-%s"
@@ -56,90 +52,6 @@ func (rs *RenderingService) GetRenderUser(ctx context.Context, key string, orgID
 	metrics.MRenderingUserLookupSummary.WithLabelValues(success, from).Observe(float64(time.Since(start)))
 
 	return renderUser, found
-}
-
-func setRenderKey(cache *remotecache.RemoteCache, ctx context.Context, opts AuthOpts, renderKey string, expiry time.Duration, ns request.NamespaceMapper) error {
-	buf := bytes.NewBuffer(nil)
-	err := gob.NewEncoder(buf).Encode(&RenderUser{
-		OrgID:     opts.OrgID,
-		UserID:    opts.UserID,
-		OrgRole:   string(opts.OrgRole),
-		Namespace: ns(opts.OrgID),
-	})
-	if err != nil {
-		return err
-	}
-
-	return cache.Set(ctx, fmt.Sprintf(renderKeyPrefix, renderKey), buf.Bytes(), expiry)
-}
-
-func generateAndSetRenderKey(cache *remotecache.RemoteCache, ctx context.Context, opts AuthOpts, expiry time.Duration, ns request.NamespaceMapper) (string, error) {
-	key, err := util.GetRandomString(32)
-	if err != nil {
-		return "", err
-	}
-
-	err = setRenderKey(cache, ctx, opts, key, expiry, ns)
-	if err != nil {
-		return "", err
-	}
-
-	return key, nil
-}
-
-func deleteRenderKey(cache *remotecache.RemoteCache, log log.Logger, ctx context.Context, renderKey string) {
-	err := cache.Delete(ctx, fmt.Sprintf(renderKeyPrefix, renderKey))
-	if err != nil {
-		log.Error("Failed to delete render key", "error", err)
-	}
-}
-
-type perRequestRenderKeyProvider struct {
-	cache      *remotecache.RemoteCache
-	log        log.Logger
-	keyExpiry  time.Duration
-	namespacer request.NamespaceMapper
-}
-
-func (r *perRequestRenderKeyProvider) get(ctx context.Context, opts AuthOpts) (string, error) {
-	return generateAndSetRenderKey(r.cache, ctx, opts, r.keyExpiry, r.namespacer)
-}
-
-func (r *perRequestRenderKeyProvider) afterRequest(ctx context.Context, _ AuthOpts, renderKey string) {
-	deleteRenderKey(r.cache, r.log, ctx, renderKey)
-}
-
-func (r *perRequestRenderKeyProvider) validate(ctx context.Context, key string, orgID int64) (*RenderUser, bool) {
-	val, err := r.cache.Get(ctx, fmt.Sprintf(renderKeyPrefix, key))
-	if err != nil {
-		r.log.Error("Could not get render user from remote cache", "err", err)
-		return nil, false
-	}
-
-	ru := new(RenderUser)
-	buf := bytes.NewBuffer(val)
-
-	err = gob.NewDecoder(buf).Decode(&ru)
-	if err != nil {
-		r.log.Error("Could not decode render user from remote cache", "err", err)
-		return nil, false
-	}
-	if ru == nil {
-		return nil, false
-	}
-
-	// Public asset requests carry the render cookie without an org ID.
-	if orgID == 0 {
-		orgID = ru.OrgID
-	}
-
-	namespace := r.namespacer(orgID)
-	if !types.NamespaceMatches(ru.Namespace, namespace) {
-		r.log.Error("Render user namespace does not match request namespace", "renderUserNamespace", ru.Namespace, "requestNamespace", namespace)
-		return nil, false
-	}
-
-	return ru, true
 }
 
 type jwtRenderKeyProvider struct {

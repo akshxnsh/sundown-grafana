@@ -101,8 +101,7 @@ func ProvideService(cfg *setting.Cfg, features featuremgmt.FeatureToggles, remot
 
 	var renderKeyProvider renderKeyProvider
 	if cfg.RendererServerUrl != "" {
-		//nolint:staticcheck // not yet migrated to OpenFeature
-		if features.IsEnabledGlobally(featuremgmt.FlagRenderAuthJWT) {
+		{
 			// only check if the renderer is configured otherwise we dont need to force changing the default.
 			if strings.TrimSpace(cfg.RendererAuthToken) == "" {
 				err := "Using an empty [rendering]renderer_token is not allowed, set it to another value. " +
@@ -126,13 +125,6 @@ func ProvideService(cfg *setting.Cfg, features featuremgmt.FeatureToggles, remot
 			renderKeyProvider = &jwtRenderKeyProvider{
 				log:        logger,
 				authToken:  []byte(cfg.RendererAuthToken),
-				keyExpiry:  cfg.RendererRenderKeyLifeTime,
-				namespacer: namespacer,
-			}
-		} else {
-			renderKeyProvider = &perRequestRenderKeyProvider{
-				cache:      remoteCache,
-				log:        logger,
 				keyExpiry:  cfg.RendererRenderKeyLifeTime,
 				namespacer: namespacer,
 			}
