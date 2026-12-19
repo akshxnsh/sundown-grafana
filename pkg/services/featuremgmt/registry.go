@@ -2163,15 +2163,6 @@ var (
 			Expression:  "false",
 		},
 		{
-			Name:         "onlyStoreActionSets",
-			Description:  "When storing dashboard and folder resource permissions, only store action sets and not the full list of underlying permission",
-			Stage:        FeatureStageGeneralAvailability,
-			Generate:     Generate{LegacyGo: true, LegacyFrontend: true},
-			HideFromDocs: true,
-			Owner:        identityAccessTeam,
-			Expression:   "true",
-		},
-		{
 			Name:         "onlyStoreServiceAccountActionSets",
 			Description:  "When storing service account resource permissions, only store action sets and not the full list of underlying permissions",
 			Stage:        FeatureStageExperimental,

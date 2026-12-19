@@ -18,7 +18,7 @@ type Mapping interface {
 	// ActionSets returns the action sets for the given verb.
 	// Empty is expected for resources that are not granted via managed folder/dashboard
 	// (or other) action sets. Folder-scoped kinds such as dashboards, folders, alert
-	// rules, and variables must include folders:view/edit/admin so onlyStoreActionSets
+	// rules, and variables must include folders:view/edit/admin so action-set-only
 	// grants still authorize.
 	ActionSets(verb string) []string
 	// scope returns the scope for the given resource name.
@@ -528,7 +528,7 @@ func newSilenceTranslation() translation {
 
 // newVariableTranslation maps dashboard.grafana.app/variables to variables:*
 // and to the folder view/edit/admin action sets. Managed folder roles only
-// persist those action-set tokens when onlyStoreActionSets is on, so without
+// persist only those action-set tokens, so without
 // this mapping an Editor with folder Edit cannot create/update/delete
 // folder-scoped variables even though FolderEditActions includes variables:*.
 func newVariableTranslation() translation {
