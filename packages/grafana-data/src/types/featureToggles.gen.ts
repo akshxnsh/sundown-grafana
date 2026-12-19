@@ -1063,11 +1063,6 @@ export interface FeatureToggles {
   */
   datasourcesApiServerEnableHealthEndpointRedirect?: boolean;
   /**
-  * Enables an inline version of Log Details that creates no new scrolls
-  * @default true
-  */
-  inlineLogDetailsNoScrolls?: boolean;
-  /**
   * Enables the logs tableNG panel to replace existing tableRT
   * @default true
   */

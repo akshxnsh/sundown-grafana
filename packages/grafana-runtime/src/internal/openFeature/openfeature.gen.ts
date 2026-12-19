@@ -332,8 +332,6 @@ export const FlagKeys = {
   HeatmapNegativeLogBuckets: "heatmapNegativeLogBuckets",
   /** Routes read-only user requests in the frontend from /api to the /apis endpoint. Depends on kubernetesUsersReadApi */
   IamUseKubernetesUsersReadApi: "iam.useKubernetesUsersReadApi",
-  /** Enables an inline version of Log Details that creates no new scrolls */
-  InlineLogDetailsNoScrolls: "inlineLogDetailsNoScrolls",
   /** Adds support for Kubernetes correlations */
   KubernetesCorrelations: "kubernetesCorrelations",
   /** Enables team APIs in the app platform */
@@ -2199,17 +2197,6 @@ export const useFlagHeatmapNegativeLogBuckets = (options?: ReactFlagEvaluationOp
  */
 export const useFlagIamUseKubernetesUsersReadApi = (options?: ReactFlagEvaluationOptions): boolean => {
   return useFlag("iam.useKubernetesUsersReadApi", false, options).value;
-};
-
-/**
- * Enables an inline version of Log Details that creates no new scrolls
- *
- * **Details:**
- * - flag key: `inlineLogDetailsNoScrolls`
- * - default value: `true`
- */
-export const useFlagInlineLogDetailsNoScrolls = (options?: ReactFlagEvaluationOptions): boolean => {
-  return useFlag("inlineLogDetailsNoScrolls", true, options).value;
 };
 
 /**

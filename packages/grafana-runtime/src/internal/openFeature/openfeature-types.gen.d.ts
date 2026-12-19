@@ -145,7 +145,6 @@ declare module "@openfeature/core" {
     | "grafana.scenesFlickeringFix"
     | "grafana.viewPanelPane"
     | "flameGraph.tableNg"
-    | "inlineLogDetailsNoScrolls"
     | "logsTablePanelNG"
     | "plugins.useMTPluginSettings"
     | "splashScreen"

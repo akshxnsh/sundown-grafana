@@ -4798,6 +4798,7 @@
         "name": "inlineLogDetailsNoScrolls",
         "resourceVersion": "1791554248806",
         "creationTimestamp": "2026-03-11T11:18:41Z",
+        "deletionTimestamp": "2026-12-19T15:44:07Z",
         "annotations": {
           "grafana.app/updatedTimestamp": "2026-10-09 13:57:28.806833 +0000 UTC"
         }
