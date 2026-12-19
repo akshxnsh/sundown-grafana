@@ -1,5 +1,4 @@
 import { css } from '@emotion/css';
-import { useBooleanFlagValue } from '@openfeature/react-sdk';
 import { Resizable } from 're-resizable';
 import { memo, startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { type Align } from 'react-window';
@@ -241,11 +240,8 @@ export const InlineLogLineDetails = memo(({ logs, log, onResize, timeRange, time
   const [search, setSearch] = useState('');
   const inputRef = useRef('');
   const [autoScrolled, setAutoScrolled] = useState(false);
-  const inlineLogDetailsNoScrolls = useBooleanFlagValue('inlineLogDetailsNoScrolls', false);
   const [inlineNoScroll, setInlineNoScroll] = useState(
-    inlineLogDetailsNoScrolls && logOptionsStorageKey
-      ? store.getBool(`${logOptionsStorageKey}.inlineDetailsNoScrolls`, true)
-      : undefined
+    logOptionsStorageKey ? store.getBool(`${logOptionsStorageKey}.inlineDetailsNoScrolls`, true) : undefined
   );
 
   useEffect(() => {
