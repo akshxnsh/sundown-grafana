@@ -34,11 +34,6 @@ export interface FeatureToggles {
   */
   lokiExperimentalStreaming?: boolean;
   /**
-  * Enables cross-account querying in CloudWatch datasources
-  * @default true
-  */
-  cloudWatchCrossAccountQuerying?: boolean;
-  /**
   * Rule backtesting API for alerting
   * @default false
   */

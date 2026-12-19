@@ -19,10 +19,6 @@ const (
 	// Support new streaming approach for loki (prototype, needs special loki build)
 	FlagLokiExperimentalStreaming = "lokiExperimentalStreaming"
 
-	// FlagCloudWatchCrossAccountQuerying
-	// Enables cross-account querying in CloudWatch datasources
-	FlagCloudWatchCrossAccountQuerying = "cloudWatchCrossAccountQuerying"
-
 	// FlagAlertingBacktesting
 	// Rule backtesting API for alerting
 	FlagAlertingBacktesting = "alertingBacktesting"
