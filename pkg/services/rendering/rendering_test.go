@@ -305,6 +305,7 @@ func TestProvideService(t *testing.T) {
 	cfg.ImagesDir = filepath.Join(t.TempDir(), "images")
 	cfg.CSVsDir = filepath.Join(t.TempDir(), "csvs")
 	cfg.PDFsDir = filepath.Join(t.TempDir(), "pdfs")
+	cfg.RendererAuthToken = "some-value"
 
 	t.Run("Default configuration values", func(t *testing.T) {
 		rs, err := ProvideService(cfg, featuremgmt.WithFeatures(), nil)
@@ -383,13 +384,13 @@ func TestProvideService(t *testing.T) {
 
 			t.Run("in dev mode returns an error", func(t *testing.T) {
 				cfg.Env = setting.Dev
-				_, err := ProvideService(cfg, featuremgmt.WithFeatures(featuremgmt.FlagRenderAuthJWT), nil)
+				_, err := ProvideService(cfg, featuremgmt.WithFeatures(), nil)
 				require.Error(t, err)
 			})
 
 			t.Run("in prod mode returns an error", func(t *testing.T) {
 				cfg.Env = setting.Prod
-				_, err := ProvideService(cfg, featuremgmt.WithFeatures(featuremgmt.FlagRenderAuthJWT), nil)
+				_, err := ProvideService(cfg, featuremgmt.WithFeatures(), nil)
 				require.Error(t, err)
 			})
 		})
@@ -405,14 +406,14 @@ func TestProvideService(t *testing.T) {
 
 			t.Run("in dev mode does not return an error", func(t *testing.T) {
 				cfg.Env = setting.Dev
-				rs, err := ProvideService(cfg, featuremgmt.WithFeatures(featuremgmt.FlagRenderAuthJWT), nil)
+				rs, err := ProvideService(cfg, featuremgmt.WithFeatures(), nil)
 				require.NoError(t, err)
 				require.NotNil(t, rs)
 			})
 
 			t.Run("in prod mode returns an error", func(t *testing.T) {
 				cfg.Env = setting.Prod
-				_, err := ProvideService(cfg, featuremgmt.WithFeatures(featuremgmt.FlagRenderAuthJWT), nil)
+				_, err := ProvideService(cfg, featuremgmt.WithFeatures(), nil)
 				require.Error(t, err)
 			})
 		})
@@ -428,14 +429,14 @@ func TestProvideService(t *testing.T) {
 
 			t.Run("in dev mode does not return an error", func(t *testing.T) {
 				cfg.Env = setting.Env
-				rs, err := ProvideService(cfg, featuremgmt.WithFeatures(featuremgmt.FlagRenderAuthJWT), nil)
+				rs, err := ProvideService(cfg, featuremgmt.WithFeatures(), nil)
 				require.NoError(t, err)
 				require.NotNil(t, rs)
 			})
 
 			t.Run("in prod mode does not return an error", func(t *testing.T) {
 				cfg.Env = setting.Prod
-				rs, err := ProvideService(cfg, featuremgmt.WithFeatures(featuremgmt.FlagRenderAuthJWT), nil)
+				rs, err := ProvideService(cfg, featuremgmt.WithFeatures(), nil)
 				require.NoError(t, err)
 				require.NotNil(t, rs)
 			})

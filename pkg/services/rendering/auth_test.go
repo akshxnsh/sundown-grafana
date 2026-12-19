@@ -1,10 +1,7 @@
 package rendering
 
 import (
-	"bytes"
 	"encoding/base64"
-	"encoding/gob"
-	"fmt"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -13,10 +10,8 @@ import (
 	"github.com/golang-jwt/jwt/v4"
 	"github.com/stretchr/testify/require"
 
-	"github.com/grafana/grafana/pkg/infra/db"
 	"github.com/grafana/grafana/pkg/infra/log"
 	"github.com/grafana/grafana/pkg/infra/remotecache"
-	"github.com/grafana/grafana/pkg/infra/usagestats"
 	"github.com/grafana/grafana/pkg/services/apiserver/endpoints/request"
 	"github.com/grafana/grafana/pkg/services/featuremgmt"
 	"github.com/grafana/grafana/pkg/services/org"
@@ -233,22 +228,11 @@ func TestRenderingService_RenderKeyNamespace(t *testing.T) {
 		{name: "legacy on-prem key without namespace or request org", legacy: true},
 	}
 
-	for _, useJWT := range []bool{true, false} {
-		name := "cache"
+	for _, useJWT := range []bool{true} {
+		name := "JWT"
 		features := featuremgmt.WithFeatures()
-		if useJWT {
-			name = "JWT"
-			features = featuremgmt.WithFeatures(featuremgmt.FlagRenderAuthJWT)
-		}
 		t.Run(name, func(t *testing.T) {
 			var cache *remotecache.RemoteCache
-			if !useJWT {
-				var err error
-				cache, err = remotecache.ProvideService(&setting.Cfg{
-					RemoteCacheOptions: &setting.RemoteCacheSettings{Name: "database"},
-				}, db.NewTestStore(t), &usagestats.UsageStatsMock{}, nil)
-				require.NoError(t, err)
-			}
 			for _, tt := range tests {
 				t.Run(tt.name, func(t *testing.T) {
 					newService := func(stackID string) *RenderingService {
@@ -280,10 +264,6 @@ func TestRenderingService_RenderKeyNamespace(t *testing.T) {
 								RenderUser:       user,
 								RegisteredClaims: jwt.RegisteredClaims{ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour))},
 							})
-						} else {
-							var buf bytes.Buffer
-							require.NoError(t, gob.NewEncoder(&buf).Encode(user))
-							require.NoError(t, cache.Set(t.Context(), fmt.Sprintf(renderKeyPrefix, key), buf.Bytes(), time.Hour))
 						}
 					}
 
