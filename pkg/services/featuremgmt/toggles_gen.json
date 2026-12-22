@@ -5725,7 +5725,8 @@
       "metadata": {
         "name": "onlyStoreActionSets",
         "resourceVersion": "1789554268270",
-        "creationTimestamp": "2025-10-20T15:02:56Z"
+        "creationTimestamp": "2025-10-20T15:02:56Z",
+        "deletionTimestamp": "2026-12-22T13:12:55Z"
       },
       "spec": {
         "description": "When storing dashboard and folder resource permissions, only store action sets and not the full list of underlying permission",
