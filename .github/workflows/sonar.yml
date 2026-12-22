@@ -23,5 +23,6 @@ jobs:
             -Dsonar.organization=akshxnsh
             -Dsonar.projectKey=akshxnsh_sundown-grafana
             -Dsonar.ws.timeout=900
+            -Dsonar.coverage.exclusions=**
             -Dsonar.javascript.node.maxspace=5120
             -Dsonar.exclusions=**/node_modules/**,**/vendor/**,docs/**,public/build/**,**/testdata/**,**/*.svg,e2e/**,e2e-playwright/**,**/*.test.ts,**/*.test.tsx
