@@ -2696,14 +2696,6 @@ var (
 			Expression:   "true",
 		},
 		{
-			Name:        "inlineLogDetailsNoScrolls",
-			Description: "Enables an inline version of Log Details that creates no new scrolls",
-			Stage:       FeatureStageGeneralAvailability,
-			Owner:       grafanaObservabilityLogsSquad,
-			Expression:  "true",
-			Generate:    Generate{LegacyFrontend: true, React: true}, // legacy frontend for old naming convention
-		},
-		{
 			Name:         "logsTablePanelNG",
 			Description:  "Enables the logs tableNG panel to replace existing tableRT",
 			Stage:        FeatureStageGeneralAvailability,
