@@ -114,11 +114,6 @@ export interface FeatureToggles {
   */
   grafanaAPIServerWithExperimentalAPIs?: boolean;
   /**
-  * Enable caching for async queries for Redshift and Athena. Requires that the data source has caching and async query support enabled
-  * @default true
-  */
-  awsAsyncQueryCaching?: boolean;
-  /**
   * Enable changing the scheduler base interval via configuration option unified_alerting.scheduler_tick_interval
   * @default false
   */
