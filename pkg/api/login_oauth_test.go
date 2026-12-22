@@ -13,7 +13,6 @@ import (
 	"github.com/grafana/grafana/pkg/models/usertoken"
 	"github.com/grafana/grafana/pkg/services/authn"
 	"github.com/grafana/grafana/pkg/services/authn/authntest"
-	"github.com/grafana/grafana/pkg/services/featuremgmt"
 	"github.com/grafana/grafana/pkg/services/secrets/fakes"
 	"github.com/grafana/grafana/pkg/setting"
 )
@@ -85,9 +84,9 @@ func TestOAuthLogin_Redirect(t *testing.T) {
 
 				require.GreaterOrEqual(t, len(res.Cookies()), 1)
 				if tt.expectedRedirect.Extra[authn.KeyOAuthPKCE] != "" {
-					require.Len(t, res.Cookies(), 2)
+					require.Len(t, res.Cookies(), 3)
 				} else {
-					require.Len(t, res.Cookies(), 1)
+					require.Len(t, res.Cookies(), 2)
 				}
 
 				require.GreaterOrEqual(t, len(res.Cookies()), 1)
@@ -96,13 +95,15 @@ func TestOAuthLogin_Redirect(t *testing.T) {
 				assert.Equal(t, tt.expectedRedirect.Extra[authn.KeyOAuthState], stateCookie.Value)
 
 				if tt.expectedRedirect.Extra[authn.KeyOAuthPKCE] != "" {
-					require.Len(t, res.Cookies(), 2)
-					pkceCookie := res.Cookies()[1]
+					require.Len(t, res.Cookies(), 3)
+					pkceCookie := res.Cookies()[2]
 					assert.Equal(t, OauthPKCECookieName, pkceCookie.Name)
 					assert.Equal(t, tt.expectedRedirect.Extra[authn.KeyOAuthPKCE], pkceCookie.Value)
 				} else {
-					require.Len(t, res.Cookies(), 1)
+					require.Len(t, res.Cookies(), 2)
 				}
+
+				assert.Equal(t, "redirectTo", res.Cookies()[1].Name)
 
 				require.NoError(t, res.Body.Close())
 			}
@@ -225,7 +226,6 @@ func TestOAuthLogin_RedirectToCookiePreservesEncodedCharacters(t *testing.T) {
 			server := SetupAPITestServer(t, func(hs *HTTPServer) {
 				hs.Cfg = setting.NewCfg()
 				hs.SecretsService = fakes.NewFakeSecretsService()
-				hs.Features = featuremgmt.WithFeatures(featuremgmt.FlagUseSessionStorageForRedirection)
 				hs.authnService = &authntest.FakeService{
 					ExpectedRedirect: &authn.Redirect{
 						URL: "https://oauth-provider.example.com/authorize",
