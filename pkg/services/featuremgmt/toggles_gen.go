@@ -63,10 +63,6 @@ const (
 	// Disables dataplane specific processing in server side expressions.
 	FlagDisableSSEDataplane = "disableSSEDataplane"
 
-	// FlagRenderAuthJWT
-	// Uses JWT-based auth for rendering instead of relying on remote cache
-	FlagRenderAuthJWT = "renderAuthJWT"
-
 	// FlagAwsDatasourcesTempCredentials
 	// Support temporary security credentials in AWS plugins for Grafana Cloud customers
 	FlagAwsDatasourcesTempCredentials = "awsDatasourcesTempCredentials"
