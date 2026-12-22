@@ -1,10 +1,7 @@
 package rendering
 
 import (
-	"bytes"
 	"encoding/base64"
-	"encoding/gob"
-	"fmt"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -13,10 +10,7 @@ import (
 	"github.com/golang-jwt/jwt/v4"
 	"github.com/stretchr/testify/require"
 
-	"github.com/grafana/grafana/pkg/infra/db"
 	"github.com/grafana/grafana/pkg/infra/log"
-	"github.com/grafana/grafana/pkg/infra/remotecache"
-	"github.com/grafana/grafana/pkg/infra/usagestats"
 	"github.com/grafana/grafana/pkg/services/apiserver/endpoints/request"
 	"github.com/grafana/grafana/pkg/services/featuremgmt"
 	"github.com/grafana/grafana/pkg/services/org"
@@ -233,79 +227,55 @@ func TestRenderingService_RenderKeyNamespace(t *testing.T) {
 		{name: "legacy on-prem key without namespace or request org", legacy: true},
 	}
 
-	for _, useJWT := range []bool{true, false} {
-		name := "cache"
-		features := featuremgmt.WithFeatures()
-		if useJWT {
-			name = "JWT"
-			features = featuremgmt.WithFeatures(featuremgmt.FlagRenderAuthJWT)
-		}
-		t.Run(name, func(t *testing.T) {
-			var cache *remotecache.RemoteCache
-			if !useJWT {
-				var err error
-				cache, err = remotecache.ProvideService(&setting.Cfg{
-					RemoteCacheOptions: &setting.RemoteCacheSettings{Name: "database"},
-				}, db.NewTestStore(t), &usagestats.UsageStatsMock{}, nil)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			newService := func(stackID string) *RenderingService {
+				cfg := setting.NewCfg()
+				cfg.StackID = stackID
+				cfg.AppURL = "http://grafana.example/"
+				cfg.RendererServerUrl = "http://renderer.example/render"
+				cfg.RendererAuthToken = "shared-renderer-secret"
+				cfg.RendererRenderKeyLifeTime = time.Hour
+				cfg.ImagesDir = filepath.Join(t.TempDir(), "images")
+				cfg.CSVsDir = filepath.Join(t.TempDir(), "csvs")
+				cfg.PDFsDir = filepath.Join(t.TempDir(), "pdfs")
+				rs, err := ProvideService(cfg, featuremgmt.WithFeatures(), nil)
 				require.NoError(t, err)
+				return rs
 			}
-			for _, tt := range tests {
-				t.Run(tt.name, func(t *testing.T) {
-					newService := func(stackID string) *RenderingService {
-						cfg := setting.NewCfg()
-						cfg.StackID = stackID
-						cfg.AppURL = "http://grafana.example/"
-						cfg.RendererServerUrl = "http://renderer.example/render"
-						cfg.RendererAuthToken = "shared-renderer-secret"
-						cfg.RendererRenderKeyLifeTime = time.Hour
-						cfg.ImagesDir = filepath.Join(t.TempDir(), "images")
-						cfg.CSVsDir = filepath.Join(t.TempDir(), "csvs")
-						cfg.PDFsDir = filepath.Join(t.TempDir(), "pdfs")
-						rs, err := ProvideService(cfg, features, cache)
-						require.NoError(t, err)
-						return rs
-					}
-					source := newService(tt.sourceStack)
-					target := newService(tt.targetStack)
-					renderOrg := tt.renderOrg
-					if renderOrg == 0 {
-						renderOrg = 123
-					}
-					key, err := source.perRequestRenderKeyProvider.get(t.Context(), AuthOpts{OrgID: renderOrg, UserID: 22, OrgRole: org.RoleViewer})
-					require.NoError(t, err)
-					if tt.legacy || tt.namespace != "" {
-						user := &RenderUser{OrgID: renderOrg, UserID: 22, OrgRole: "Viewer", Namespace: tt.namespace}
-						if useJWT {
-							key = mustSignRenderJWT(t, source.Cfg.RendererAuthToken, renderJWT{
-								RenderUser:       user,
-								RegisteredClaims: jwt.RegisteredClaims{ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour))},
-							})
-						} else {
-							var buf bytes.Buffer
-							require.NoError(t, gob.NewEncoder(&buf).Encode(user))
-							require.NoError(t, cache.Set(t.Context(), fmt.Sprintf(renderKeyPrefix, key), buf.Bytes(), time.Hour))
-						}
-					}
-
-					user, found := target.GetRenderUser(t.Context(), key, tt.requestOrg)
-					require.Equal(t, tt.wantFound, found)
-					if !tt.wantFound {
-						require.Nil(t, user)
-						return
-					}
-					namespace := "org-123"
-					if renderOrg == 1 {
-						namespace = "default"
-					}
-					if tt.sourceStack != "" {
-						namespace = "stacks-" + tt.sourceStack
-					}
-					require.Equal(t, &RenderUser{
-						OrgID: renderOrg, UserID: 22, OrgRole: "Viewer",
-						Namespace: namespace,
-					}, user)
+			source := newService(tt.sourceStack)
+			target := newService(tt.targetStack)
+			renderOrg := tt.renderOrg
+			if renderOrg == 0 {
+				renderOrg = 123
+			}
+			key, err := source.perRequestRenderKeyProvider.get(t.Context(), AuthOpts{OrgID: renderOrg, UserID: 22, OrgRole: org.RoleViewer})
+			require.NoError(t, err)
+			if tt.legacy || tt.namespace != "" {
+				user := &RenderUser{OrgID: renderOrg, UserID: 22, OrgRole: "Viewer", Namespace: tt.namespace}
+				key = mustSignRenderJWT(t, source.Cfg.RendererAuthToken, renderJWT{
+					RenderUser:       user,
+					RegisteredClaims: jwt.RegisteredClaims{ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour))},
 				})
 			}
+
+			user, found := target.GetRenderUser(t.Context(), key, tt.requestOrg)
+			require.Equal(t, tt.wantFound, found)
+			if !tt.wantFound {
+				require.Nil(t, user)
+				return
+			}
+			namespace := "org-123"
+			if renderOrg == 1 {
+				namespace = "default"
+			}
+			if tt.sourceStack != "" {
+				namespace = "stacks-" + tt.sourceStack
+			}
+			require.Equal(t, &RenderUser{
+				OrgID: renderOrg, UserID: 22, OrgRole: "Viewer",
+				Namespace: namespace,
+			}, user)
 		})
 	}
 }
