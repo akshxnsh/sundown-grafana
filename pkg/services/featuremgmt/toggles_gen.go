@@ -698,10 +698,6 @@ const (
 	// Load plugins on store service startup instead of wire provider, and call RegisterFixedRoles after all plugins are loaded
 	FlagPluginStoreServiceLoading = "pluginStoreServiceLoading"
 
-	// FlagOnlyStoreActionSets
-	// When storing dashboard and folder resource permissions, only store action sets and not the full list of underlying permission
-	FlagOnlyStoreActionSets = "onlyStoreActionSets"
-
 	// FlagOnlyStoreServiceAccountActionSets
 	// When storing service account resource permissions, only store action sets and not the full list of underlying permissions
 	FlagOnlyStoreServiceAccountActionSets = "onlyStoreServiceAccountActionSets"
