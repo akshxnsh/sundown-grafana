@@ -125,7 +125,6 @@ func New(cfg *setting.Cfg,
 
 	s := &Service{
 		ac:                      ac,
-		features:                features,
 		cfg:                     cfg,
 		store:                   NewStore(cfg, sqlStore, features),
 		options:                 options,
@@ -156,12 +155,11 @@ func New(cfg *setting.Cfg,
 
 // Service is used to create access control sub system including api / and service for managed resource permission
 type Service struct {
-	ac       accesscontrol.AccessControl
-	features featuremgmt.FeatureToggles
-	service  accesscontrol.Service
-	store    Store
-	api      *api
-	license  licensing.Licensing
+	ac      accesscontrol.AccessControl
+	service accesscontrol.Service
+	store   Store
+	api     *api
+	license licensing.Licensing
 
 	cfg                     *setting.Cfg
 	log                     log.Logger
@@ -731,15 +729,9 @@ func (s *Service) mapPermission(permission string) ([]string, error) {
 
 	var actions []string
 
-	// Write action sets for folders and dashboards
+	// Folders and dashboards only store action sets
 	if s.options.Resource == folder.ScopeFoldersRoot || s.options.Resource == dashboards.ScopeDashboardsRoot {
-		actions = append(actions, s.options.GetActionSetName(permission))
-
-		// If we only want to store action sets, return now
-		//nolint:staticcheck // not yet migrated to OpenFeature
-		if s.features.IsEnabledGlobally(featuremgmt.FlagOnlyStoreActionSets) {
-			return actions, nil
-		}
+		return []string{s.options.GetActionSetName(permission)}, nil
 	}
 
 	// Write action set token for service accounts. Granular actions are also written until
