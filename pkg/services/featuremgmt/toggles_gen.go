@@ -447,10 +447,6 @@ const (
 	// Enable the groupsync extension for managing Group Attribute Sync feature
 	FlagGroupAttributeSync = "groupAttributeSync"
 
-	// FlagUseSessionStorageForRedirection
-	// Use session storage for handling the redirection after login
-	FlagUseSessionStorageForRedirection = "useSessionStorageForRedirection"
-
 	// FlagRolePickerDrawer
 	// Enables the new role picker drawer design
 	FlagRolePickerDrawer = "rolePickerDrawer"

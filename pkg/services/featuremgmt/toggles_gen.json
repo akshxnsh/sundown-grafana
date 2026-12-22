@@ -7572,7 +7572,8 @@
       "metadata": {
         "name": "useSessionStorageForRedirection",
         "resourceVersion": "1789554268270",
-        "creationTimestamp": "2024-09-23T09:31:23Z"
+        "creationTimestamp": "2024-09-23T09:31:23Z",
+        "deletionTimestamp": "2026-12-22T15:32:29Z"
       },
       "spec": {
         "description": "Use session storage for handling the redirection after login",
