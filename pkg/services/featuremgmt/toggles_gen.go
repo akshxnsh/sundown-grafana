@@ -874,10 +874,6 @@ const (
 	// Enables managed plugins v2 (expanded rollout, community plugin coverage)
 	FlagManagedPluginsV2 = "managedPluginsV2"
 
-	// FlagRememberUserOrgForSso
-	// Remember the last viewed organization for users using SSO
-	FlagRememberUserOrgForSso = "rememberUserOrgForSso"
-
 	// FlagDatasourcesApiServerEnableHealthEndpoint
 	// Handle datasource health requests to the legacy API routes by querying the new datasource api group endpoints behind the scenes.
 	FlagDatasourcesApiServerEnableHealthEndpoint = "datasourcesApiServerEnableHealthEndpoint"

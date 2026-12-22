@@ -42,9 +42,7 @@ import (
 
 var (
 	provider            = oftesting.NewTestProvider()
-	defaultFeatureFlags = map[string]memprovider.InMemoryFlag{
-		featuremgmt.FlagRememberUserOrgForSso: setting.NewInMemoryFlag(featuremgmt.FlagRememberUserOrgForSso, true),
-	}
+	defaultFeatureFlags = map[string]memprovider.InMemoryFlag{}
 )
 
 func TestMain(m *testing.M) {
@@ -223,12 +221,11 @@ func TestUserSync_SyncUserHook(t *testing.T) {
 		id *authn.Identity
 	}
 	tests := []struct {
-		name                         string
-		fields                       fields
-		args                         args
-		wantErr                      bool
-		wantID                       *authn.Identity
-		disableRememberUserOrgForSso bool
+		name    string
+		fields  fields
+		args    args
+		wantErr bool
+		wantID  *authn.Identity
 	}{
 		{
 			name: "no sync",
@@ -942,46 +939,6 @@ func TestUserSync_SyncUserHook(t *testing.T) {
 				},
 			},
 		},
-		{
-			name: "sync - identity org not populated from user when rememberUserOrgForSso is disabled",
-			fields: fields{
-				userService:     userService,
-				authInfoService: authFakeNil,
-				quotaService:    &quotatest.FakeQuotaService{},
-			},
-			args: args{
-				id: &authn.Identity{
-					Login: "test",
-					Name:  "test",
-					Email: "test",
-					ClientParams: authn.ClientParams{
-						SyncUser: true,
-						LookUpParams: login.UserLookupParams{
-							Email: new("test"),
-							Login: nil,
-						},
-					},
-				},
-			},
-			wantErr: false,
-			wantID: &authn.Identity{
-				ID:             "1",
-				UID:            "1",
-				Type:           claims.TypeUser,
-				Login:          "test",
-				Name:           "test",
-				Email:          "test",
-				IsGrafanaAdmin: new(false),
-				ClientParams: authn.ClientParams{
-					SyncUser: true,
-					LookUpParams: login.UserLookupParams{
-						Email: new("test"),
-						Login: nil,
-					},
-				},
-			},
-			disableRememberUserOrgForSso: true,
-		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -990,11 +947,6 @@ func TestUserSync_SyncUserHook(t *testing.T) {
 			cfg.Raw.Section("auth.scim").Key("reject_non_provisioned_users").SetValue("true")
 
 			provider.UsingFlags(t, defaultFeatureFlags)
-			if tt.disableRememberUserOrgForSso {
-				provider.UsingFlags(t, map[string]memprovider.InMemoryFlag{
-					featuremgmt.FlagRememberUserOrgForSso: setting.NewInMemoryFlag(featuremgmt.FlagRememberUserOrgForSso, false),
-				})
-			}
 			s := ProvideUserSync(tt.fields.userService, userProtection, tt.fields.authInfoService, tt.fields.quotaService, tracing.InitializeTracerForTest(), featuremgmt.WithFeatures(), cfg, nil)
 			err := s.SyncUserHook(t.Context(), tt.args.id, nil)
 			if tt.wantErr {

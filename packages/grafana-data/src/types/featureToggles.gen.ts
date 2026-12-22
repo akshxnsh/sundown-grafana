@@ -1043,11 +1043,6 @@ export interface FeatureToggles {
   */
   managedPluginsV2?: boolean;
   /**
-  * Remember the last viewed organization for users using SSO
-  * @default true
-  */
-  rememberUserOrgForSso?: boolean;
-  /**
   * Handle datasource health requests to the legacy API routes by querying the new datasource api group endpoints behind the scenes.
   * @default false
   */
