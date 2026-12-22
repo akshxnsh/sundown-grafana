@@ -104,17 +104,15 @@ func (h *ContextHandler) setRequestContext(ctx context.Context) context.Context 
 	ctx, span := tracing.Start(ctx, "ContextHandler.setRequestContext")
 	defer span.End()
 
-	//nolint:staticcheck // not yet migrated to OpenFeature
 	reqContext := &contextmodel.ReqContext{
 		Context: web.FromContext(ctx),
 		SignedInUser: &user.SignedInUser{
 			Permissions: map[int64]map[string][]string{},
 		},
-		IsSignedIn:                false,
-		AllowAnonymous:            false,
-		SkipDSCache:               false,
-		Logger:                    log.New("context"),
-		UseSessionStorageRedirect: h.features.IsEnabledGlobally(featuremgmt.FlagUseSessionStorageForRedirection),
+		IsSignedIn:     false,
+		AllowAnonymous: false,
+		SkipDSCache:    false,
+		Logger:         log.New("context"),
 	}
 
 	// inject ReqContext in the context

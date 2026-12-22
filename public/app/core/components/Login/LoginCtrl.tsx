@@ -4,8 +4,6 @@ import { t } from '@grafana/i18n';
 import { type FetchError, getBackendSrv, isFetchError } from '@grafana/runtime';
 import config from 'app/core/config';
 
-import { type LoginDTO } from './types';
-
 const isOauthEnabled = () => {
   return !!config.oauth && Object.keys(config.oauth).length > 0;
 };
@@ -36,7 +34,6 @@ interface Props {
 }
 
 const LoginCtrl = memo(({ resetCode, children }: Props) => {
-  const [result, setResult] = useState<LoginDTO | undefined>();
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [showDefaultPasswordWarning, setShowDefaultPasswordWarning] = useState(false);
@@ -46,21 +43,8 @@ const LoginCtrl = memo(({ resetCode, children }: Props) => {
   );
 
   const toGrafana = useCallback(() => {
-    if (config.featureToggles.useSessionStorageForRedirection) {
-      window.location.assign(config.appSubUrl + '/');
-      return;
-    }
-
-    if (result?.redirectUrl) {
-      if (config.appSubUrl !== '' && !result.redirectUrl.startsWith(config.appSubUrl)) {
-        window.location.assign(config.appSubUrl + result.redirectUrl);
-      } else {
-        window.location.assign(result.redirectUrl);
-      }
-    } else {
-      window.location.assign(config.appSubUrl + '/');
-    }
-  }, [result]);
+    window.location.assign(config.appSubUrl + '/');
+  }, []);
 
   const changePassword = useCallback(
     (password: string) => {
@@ -105,9 +89,8 @@ const LoginCtrl = memo(({ resetCode, children }: Props) => {
       setIsLoggingIn(true);
 
       return getBackendSrv()
-        .post<LoginDTO>('/login', formModel, { showErrorAlert: false })
-        .then((result) => {
-          setResult(result);
+        .post('/login', formModel, { showErrorAlert: false })
+        .then(() => {
           if (formModel.password !== 'admin' || config.ldapEnabled || config.authProxyEnabled) {
             toGrafana();
             return;

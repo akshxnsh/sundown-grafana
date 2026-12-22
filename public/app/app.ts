@@ -358,9 +358,7 @@ export class GrafanaApp {
         locationService.setOrgIdGetter(() => contextSrv.user.orgId);
       }
 
-      if (config.featureToggles.useSessionStorageForRedirection) {
-        handleRedirectTo();
-      }
+      handleRedirectTo();
 
       // intercept anchor clicks and forward it to custom history instead of relying on browser's history
       document.addEventListener('click', interceptLinkClicks);
