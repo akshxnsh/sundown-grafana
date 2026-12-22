@@ -221,7 +221,7 @@ func TestIntegrationService_SetPermissions(t *testing.T) {
 		{
 			desc: "should return error for invalid permission",
 			options: Options{
-				Resource: "dashboards",
+				Resource: "receivers",
 				Assignments: Assignments{
 					Users:        true,
 					Teams:        true,

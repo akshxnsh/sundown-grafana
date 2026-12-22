@@ -9,7 +9,6 @@ import (
 
 	"github.com/grafana/grafana/pkg/apimachinery/identity"
 	"github.com/grafana/grafana/pkg/services/accesscontrol"
-	"github.com/grafana/grafana/pkg/services/featuremgmt"
 	"github.com/grafana/grafana/pkg/services/sqlstore"
 	"github.com/grafana/grafana/pkg/services/user"
 	"github.com/grafana/grafana/pkg/services/user/usertest"
@@ -34,7 +33,6 @@ func TestIntegrationPermissionCacheInvalidationAfterCommit(t *testing.T) {
 				var cleared []identity.Requester
 				service := &Service{
 					options:     Options{Resource: "receivers", Assignments: Assignments{Users: true}},
-					features:    featuremgmt.WithFeatures(),
 					userService: &usertest.FakeUserService{ExpectedSignedInUser: &user.SignedInUser{UserID: 7}},
 					store:       cachePermissionStore{err: writeErr},
 					service: cacheInvalidationService{clear: func(actor identity.Requester) {
