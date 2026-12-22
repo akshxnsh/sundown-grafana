@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/tls"
 	"crypto/x509"
-	"encoding/gob"
 	"errors"
 	"fmt"
 	"math"
@@ -46,11 +45,9 @@ type RenderingService struct {
 
 	perRequestRenderKeyProvider renderKeyProvider
 	Cfg                         *setting.Cfg
-	features                    featuremgmt.FeatureToggles
-	RemoteCacheService          *remotecache.RemoteCache
 }
 
-func ProvideService(cfg *setting.Cfg, features featuremgmt.FeatureToggles, remoteCache *remotecache.RemoteCache) (*RenderingService, error) {
+func ProvideService(cfg *setting.Cfg, _ featuremgmt.FeatureToggles, _ *remotecache.RemoteCache) (*RenderingService, error) {
 	folders := []string{
 		cfg.ImagesDir,
 		cfg.CSVsDir,
@@ -101,41 +98,30 @@ func ProvideService(cfg *setting.Cfg, features featuremgmt.FeatureToggles, remot
 
 	var renderKeyProvider renderKeyProvider
 	if cfg.RendererServerUrl != "" {
-		//nolint:staticcheck // not yet migrated to OpenFeature
-		if features.IsEnabledGlobally(featuremgmt.FlagRenderAuthJWT) {
-			// only check if the renderer is configured otherwise we dont need to force changing the default.
-			if strings.TrimSpace(cfg.RendererAuthToken) == "" {
-				err := "Using an empty [rendering]renderer_token is not allowed, set it to another value. " +
+		// only check if the renderer is configured otherwise we dont need to force changing the default.
+		if strings.TrimSpace(cfg.RendererAuthToken) == "" {
+			err := "Using an empty [rendering]renderer_token is not allowed, set it to another value. " +
+				"Read more at https://grafana.com/docs/grafana/latest/setup-grafana/image-rendering/#security"
+			logger.Error(err)
+			return nil, fmt.Errorf("failed to start rendering service: %v", err)
+		}
+
+		if cfg.RendererAuthToken == setting.DefaultRendererAuthToken {
+			if cfg.Env == setting.Dev {
+				logger.Warn("Using the default [rendering]renderer_token is not allowed for production settings, and Grafana will refuse to start.")
+			} else {
+				err := "Using the default [rendering]renderer_token is not allowed for production settings, set it to another value. " +
 					"Read more at https://grafana.com/docs/grafana/latest/setup-grafana/image-rendering/#security"
 				logger.Error(err)
 				return nil, fmt.Errorf("failed to start rendering service: %v", err)
 			}
+		}
 
-			if cfg.RendererAuthToken == setting.DefaultRendererAuthToken {
-				if cfg.Env == setting.Dev {
-					logger.Warn("Using the default [rendering]renderer_token is not allowed for production settings, and Grafana will refuse to start.")
-				} else {
-					err := "Using the default [rendering]renderer_token is not allowed for production settings, set it to another value. " +
-						"Read more at https://grafana.com/docs/grafana/latest/setup-grafana/image-rendering/#security"
-					logger.Error(err)
-					return nil, fmt.Errorf("failed to start rendering service: %v", err)
-				}
-			}
-
-			// overwrite the default key provider when we know we have a better way.
-			renderKeyProvider = &jwtRenderKeyProvider{
-				log:        logger,
-				authToken:  []byte(cfg.RendererAuthToken),
-				keyExpiry:  cfg.RendererRenderKeyLifeTime,
-				namespacer: namespacer,
-			}
-		} else {
-			renderKeyProvider = &perRequestRenderKeyProvider{
-				cache:      remoteCache,
-				log:        logger,
-				keyExpiry:  cfg.RendererRenderKeyLifeTime,
-				namespacer: namespacer,
-			}
+		renderKeyProvider = &jwtRenderKeyProvider{
+			log:        logger,
+			authToken:  []byte(cfg.RendererAuthToken),
+			keyExpiry:  cfg.RendererRenderKeyLifeTime,
+			namespacer: namespacer,
 		}
 	}
 
@@ -182,15 +168,11 @@ func ProvideService(cfg *setting.Cfg, features featuremgmt.FeatureToggles, remot
 			},
 		},
 		Cfg:                 cfg,
-		features:            features,
-		RemoteCacheService:  remoteCache,
 		log:                 logger,
 		domain:              domain,
 		rendererCallbackURL: rendererCallbackURL,
 		netClient:           netClient,
 	}
-
-	gob.Register(&RenderUser{})
 
 	return s, nil
 }
